@@ -73,7 +73,13 @@ export function registerUsageTools(
       destructiveHint: false,
     },
     description: `
-Retrieve credit usage and remaining credits for the authenticated Firecrawl account's current billing period. Use this directly for requests about a team's Firecrawl credit balance; do not use Alexandria, web search, or the dashboard instead. Call it once with \`view: "current"\`, inspect the response, and report the returned remaining-credit value. Treat the request as failed only if this call returns an error. Returns remaining credits, plan-credit total, and billing-period dates.
+Get the authenticated Firecrawl team's current credit balance or its credit usage over the last 90 days. Use the current view to answer how many credits remain or to check billing-period boundaries. Use the historical view to answer what credits were spent on and when.
+
+The current view returns \`remainingCredits\`, \`planCredits\`, \`billingPeriodStart\`, and \`billingPeriodEnd\`. Extra purchased or granted credits can make \`remainingCredits\` greater than \`planCredits\`. Billing-period dates may be null when the upstream billing provider has no period metadata.
+
+The historical view returns periods sorted by start date with \`startDate\`, \`endDate\`, and \`creditsUsed\`, one per calendar month, or one per UTC day with \`bin: "day"\`. Set \`byEndpoint\` to split each period by the endpoint that used the credits (\`endpoint\`: scrape, search, crawl, map, agent, ...), or \`byApiKey\` to split it by API key (\`apiKey\`). The endpoint split also counts search usage, which the unsplit and per-key figures leave out, so its rows can add up to more. The newest period's \`endDate\` can be null. A \`notice\` means the requested split or daily periods are not available yet and the periods are monthly figures.
+
+This tool cannot attribute credits to individual jobs, URLs, or MCP clients. Each tool's own result reports what that call used (\`creditsUsed\`, or \`metadata.creditsUsed\` on scrapes), and the Usage and Logs pages of the Firecrawl dashboard list usage per job.
 `,
     outputSchema: creditUsageOutputSchema,
     parameters: z.object({
